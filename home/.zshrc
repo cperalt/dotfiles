@@ -1,6 +1,7 @@
 # === Powerlevel10k instant prompt — must stay at the very top ===
 # Anything needing console input (passwords, [y/n]) goes above this block.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+# Needs job control; Rex resumes programs through a `zsh +m` shell.
+if [[ -o monitor && -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
@@ -18,9 +19,11 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 eval "$(mise activate zsh)"
 
 # === Powerlevel10k theme ===
-source /opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh # p10k configure / edit ~/.p10k.zsh
-typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet # silence instant-prompt warning
+if [[ -o monitor ]]; then
+  source /opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme
+  [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh # p10k configure / edit ~/.p10k.zsh
+  typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet # silence instant-prompt warning
+fi
 
 # === History ===
 HISTFILE=$HOME/.zhistory
@@ -91,8 +94,6 @@ purple="#B388FF"
 blue="#06BCE4"
 cyan="#2CF9ED"
 export FZF_DEFAULT_OPTS="--color=fg:${fg},bg:${bg},hl:${purple},fg+:${fg},bg+:${bg_highlight},hl+:${purple},info:${blue},prompt:${cyan},pointer:${cyan},marker:${cyan},spinner:${cyan},header:${cyan}"
-
-source ~/fzf-git.sh/fzf-git.sh
 
 show_file_or_dir_preview="if [ -d {} ]; then eza --tree --color=always {} | head -200; else bat -n --color=always --line-range :500 {}; fi"
 export FZF_CTRL_T_OPTS="--preview '$show_file_or_dir_preview'"

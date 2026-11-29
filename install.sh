@@ -85,17 +85,7 @@ else
     warn "gh not installed or not authenticated — skipping gh extensions"
 fi
 
-# --- Step 7: fzf-git.sh ---
-FZF_GIT_DIR="$HOME/fzf-git.sh"
-if [[ ! -d "$FZF_GIT_DIR" ]]; then
-    info "Cloning fzf-git.sh..."
-    git clone https://github.com/junegunn/fzf-git.sh "$FZF_GIT_DIR"
-    success "fzf-git.sh installed"
-else
-    success "fzf-git.sh already present"
-fi
-
-# --- Step 8: Mise tools & runtimes ---
+# --- Step 7: Mise tools & runtimes ---
 if command -v mise &>/dev/null; then
     info "Installing mise runtimes..."
     mise install
@@ -104,7 +94,7 @@ else
     warn "mise not found — skipping runtime install"
 fi
 
-# --- Step 9: omp (oh-my-pi) ---
+# --- Step 8: omp (oh-my-pi) ---
 # bun is mise-managed; global packages still land in ~/.bun/bin
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
@@ -116,7 +106,7 @@ else
     success "omp already installed"
 fi
 
-# --- Step 10: .env.zsh template ---
+# --- Step 9: .env.zsh template ---
 ENV_FILE="$DOTFILES/home/.env.zsh"
 if [[ ! -f "$ENV_FILE" ]]; then
     info "Creating .env.zsh template..."
@@ -133,7 +123,7 @@ else
     success ".env.zsh already exists"
 fi
 
-# --- Step 11: Default shell ---
+# --- Step 10: Default shell ---
 ZSH_PATH="$(brew --prefix)/bin/zsh"
 if [[ ! -f "$ZSH_PATH" ]]; then
     warn "Homebrew zsh not found at $ZSH_PATH — skipping shell change"
