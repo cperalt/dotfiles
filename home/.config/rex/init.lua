@@ -74,3 +74,14 @@ package.path = home .. "/Development/rex-tool-trace/rex/?.lua;" .. package.path
 require("rextrace").setup{ bin = home .. "/.local/bin/rextrace" }
 rex.bind("ctrl+a>t", "rextrace_show")   -- show the pane; Esc inside it minimizes it
 rex.bind("ctrl+a>y", "rextrace_copy")   -- pick a call in the palette, copy its command
+
+-- Resume OMP after a server restart. OMP reports `<abs path>/omp --restore <session.jsonl>`
+-- over OSC 7577 itself; Rex ships no rule for it, so trust that command for session
+-- files under OMP's sessions directory only.
+rex.set("resume.trust.omp", {
+  command = {
+    home .. "/.bun/bin/omp",
+    "--restore",
+    rex.match.under("~/.omp/agent/sessions"),
+  },
+})
