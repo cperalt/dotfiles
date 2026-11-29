@@ -14,8 +14,6 @@ export PATH="$HOME/.local/bin:$PATH"                   # mise + Cursor CLI
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# export COMPOSE_PROJECT_NAME=mortgage-pos
-
 # === Mise (runtime/env manager) — must run before fzf/eza/bat/zoxide ===
 eval "$(mise activate zsh)"
 
@@ -47,21 +45,11 @@ autoload -Uz edit-command-line # Ctrl+X Ctrl+E: edit command line in $EDITOR
 zle -N edit-command-line
 bindkey '^X^E' edit-command-line
 
-# vi-mode cursor: block/green in normal mode, bar/purple in insert
-function zle-keymap-select {
-  if [[ $KEYMAP == vicmd ]]; then
-    printf '\033[1 q'
-    printf '\033]12;#9ECE6A\007'
-  else
-    printf '\033[5 q'
-    printf '\033]12;#bb9af7\007'
-  fi
-}
+# bar/purple cursor at each prompt (undoes the block cursor nvim leaves behind)
 function zle-line-init {
   printf '\033[5 q'
   printf '\033]12;#bb9af7\007'
 }
-zle -N zle-keymap-select
 zle -N zle-line-init
 
 autoload -Uz compinit && compinit
@@ -139,7 +127,6 @@ function y() {
 }
 
 # === Lazygit ===
-unalias lg 2>/dev/null
 export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
 
 lg() {

@@ -51,6 +51,5 @@ dotfiles.root = "~/.dotfiles/home"
 "~/.pi/agent" = { mode = "symlink-each", exclude = ["node_modules", ".DS_Store"] }
 # shared instructions live in the separate ~/.agents repo
 "~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md" }
-"~/.wezterm.lua" = {}
 # $HOME-root files
 "~/.zshrc" = {}

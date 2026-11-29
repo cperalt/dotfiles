@@ -33,7 +33,6 @@ Homebrew 6.0+ requires explicit trust for third-party (non-official) taps before
 | Target                                        | Mode           | Notes                                              |
 |-----------------------------------------------|----------------|----------------------------------------------------|
 | `~/.zshrc`, `~/.p10k.zsh`                     | symlink        |                                                    |
-| `~/.wezterm.lua`                              | symlink        |                                                    |
 | `~/.config/{mise,nvim,ghostty,aerospace,yazi,karabiner,worktrunk,lazygit,rextrace}` | symlink | whole-directory links |
 | `~/.config/rex/init.lua`                      | symlink        |                                                    |
 | `~/.config/gh-dash`, `~/.pi/agent`, `~/.omp/agent` | symlink-each | target dirs hold unmanaged files                |
@@ -57,11 +56,11 @@ Plugin structure:
 - `lua/carlos/plugins/lsp/` — LSP and Mason configs
 - `lua/carlos/lsp.lua` — shared LSP configuration
 
-Theme: Catppuccin Mocha (consistent across nvim, wezterm, yazi).
+Theme: Catppuccin Mocha (consistent across nvim and yazi).
 
 ## Key Tool Choices
 
-- **Terminal + multiplexer**: Rex (one tool for both; prefix `Ctrl-a`, config at `~/.config/rex/init.lua`) — Maple Mono NF font. Ghostty and WezTerm configs are kept but no longer used day-to-day
+- **Terminal + multiplexer**: Rex (one tool for both; prefix `Ctrl-a`, config at `~/.config/rex/init.lua`) — Maple Mono NF font. Ghostty config is kept as a fallback terminal outside Rex
 - **Shell**: zsh + Powerlevel10k + zsh-autosuggestions + zsh-syntax-highlighting
 - **Window manager**: AeroSpace
 - **Version manager**: mise — installed via `mise.run` into `~/.local/bin` (self-updates with `mise self-update`; not brew-managed). Also installs bun and the CLI tools `.zshrc`/configs depend on (`bat`, `eza`, `fd`, `fzf`, `jq`, `lazygit`, `ripgrep`, `worktrunk`, `yazi`, `zoxide`) via `[tools]` in `home/.config/mise/config.toml`; update with `mise outdated` / `mise upgrade`. Everything else (deps, services, GUI apps) stays in the `Brewfile`
