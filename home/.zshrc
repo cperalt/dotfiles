@@ -26,7 +26,7 @@ typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet # silence instant-prompt warning
 HISTFILE=$HOME/.zhistory
 SAVEHIST=1000
 HISTSIZE=999
-setopt share_history
+setopt inc_append_history # save each command to $HISTFILE right away, but don't pull in other panes' history live
 setopt hist_expire_dups_first
 setopt hist_ignore_dups
 setopt hist_verify
