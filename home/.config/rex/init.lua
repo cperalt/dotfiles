@@ -38,6 +38,13 @@ rex.bind("ctrl+a>o", "session.collapse_others")
 -- Herdr: zoom = "prefix+m" (maximize / restore the focused pane)
 rex.bind("ctrl+a>m", "pane.zoom")
 
+-- tmux-style copy mode on prefix+v (Rex default: shift+cmd+c).
+rex.bind("ctrl+a>v", "pane.copy_mode.enter")
+-- Open the Go to Anything picker on its Activity tab (no Rex default).
+-- cmd+. replaces Rex's default (client.sidebar.activity.toggle); the sidebar
+-- Activity view is still reachable from the eye button or the palette.
+rex.bind("cmd+.", "pane.view_activity")
+
 -- Herdr: vim-herdr-navigation on ctrl+h/j/k/l.
 -- ctrl+h/j/k/l focus the neighbouring pane, unless the focused terminal is running
 -- one of the programs below, which then receives the key itself (nvim moves between
