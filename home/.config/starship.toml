@@ -3,6 +3,8 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 add_newline = true
+# The default 500ms is too short when many shells start at once (Rex restart).
+command_timeout = 2000
 
 format = """
 [](bold white)\
@@ -11,7 +13,6 @@ ${custom.branch}\
 $git_commit\
 $git_status\
 ${custom.stack}\
-${custom.shared_db}\
 $git_state\
 $cmd_duration\
 $jobs\
@@ -41,14 +42,18 @@ format = "( [ $output]($style))"
 
 [custom.branch]
 command = '''
-b=$(git symbolic-ref --quiet --short HEAD) || exit 0
+out=$(git rev-parse --show-toplevel --symbolic-full-name HEAD 2>/dev/null) || exit 0
+top=${out%%"
+"*} ref=${out#*"
+"}
+case $ref in refs/heads/*) b=${ref#refs/heads/} ;; *) exit 0 ;; esac
 p=$PWD r=$HOME/Development/Sage/mortgage-pos
 case $p in "$r"/*)
   rel=${p#"$r"/} wt=${rel%%/*}
   case $b in "$wt"*) printf '%s%s' "$b" "${rel#"$wt"}"; exit 0 ;; esac ;;
 esac
 case $b in main | master) exit 0 ;; esac
-[ "$b" = "$(basename "$(git rev-parse --show-toplevel)")" ] || printf '%s' "$b"
+[ "$b" = "${top##*/}" ] || printf '%s' "$b"
 '''
 when = true
 require_repo = true
@@ -59,9 +64,12 @@ format = "( [ $output]($style))"
 # gh-stack layer (e.g. 3/3), read from gh-stack's local metadata.
 [custom.stack]
 command = '''
-f="$(git rev-parse --path-format=absolute --git-common-dir)/gh-stack"
+out=$(git rev-parse --path-format=absolute --git-common-dir --symbolic-full-name HEAD 2>/dev/null) || exit 0
+f="${out%%"
+"*}/gh-stack" ref=${out#*"
+"}
 [ -f "$f" ] || exit 0
-b=$(git symbolic-ref --quiet --short HEAD) || exit 0
+case $ref in refs/heads/*) b=${ref#refs/heads/} ;; *) exit 0 ;; esac
 jq -r --arg b "$b" 'first(.stacks[] | [.branches[].branch] as $l
   | ($l | index($b)) // empty | "\(. + 1)/\($l | length)")' "$f"
 '''
@@ -70,22 +78,6 @@ require_repo = true
 shell = ["sh"]
 style = "bold purple"
 format = "( [ $output]($style))"
-
-# mortgage-pos worktree without its own POSTGRES_DB in mise.local.toml, so it
-# uses main's database.
-[custom.shared_db]
-command = '''
-r=$HOME/Development/Sage/mortgage-pos
-case $PWD in "$r"/*) ;; *) exit 0 ;; esac
-wt=${PWD#"$r"/} wt=${wt%%/*}
-[ "$wt" = main ] && exit 0
-grep -qs '^[[:space:]]*POSTGRES_DB' "$r/$wt/mise.local.toml" || printf shared
-'''
-when = true
-require_repo = true
-shell = ["sh"]
-style = "bold red"
-format = "( [ $output]($style))"
 
 [git_commit]
 format = " [ $hash$tag]($style)"
