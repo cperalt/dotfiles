@@ -142,11 +142,14 @@ rex.action{
       layout = { block = {
         flavor = "com.superlogical.terminal.shell",
         label = LAZYGIT_LABEL,
-        -- interactive so .zshrc sets LG_CONFIG_FILE and PATH.
+        -- No shell (skips .zshrc); supply PATH and config ourselves.
         options = {
-          command = { "zsh", "-c",
-            'LG_CONFIG_FILE="$LG_CONFIG_FILE,$HOME/.config/lazygit/float.yml" exec lazygit' },
-          interactive = true,
+          shell = "none",
+          path_prepend = { home .. "/.local/share/mise/installs/lazygit/latest", "/opt/homebrew/bin" },
+          command = { "/usr/bin/env",
+            "LG_CONFIG_FILE=" .. home .. "/.config/lazygit/config.yml,"
+              .. home .. "/.config/lazygit/float.yml",
+            "lazygit" },
           cwd = focused_cwd(),
         },
       } },
