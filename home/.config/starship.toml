@@ -4,6 +4,7 @@
 
 add_newline = true
 # The default 500ms is too short when many shells start at once (Rex restart).
+# The custom modules below also set ignore_timeout, so they never get dropped.
 command_timeout = 2000
 
 format = """
@@ -36,6 +37,7 @@ case $p in
 esac
 '''
 when = true
+ignore_timeout = true
 shell = ["sh"]
 style = "bold blue"
 format = "( [ $output]($style))"
@@ -56,6 +58,7 @@ case $b in main | master) exit 0 ;; esac
 [ "$b" = "${top##*/}" ] || printf '%s' "$b"
 '''
 when = true
+ignore_timeout = true
 require_repo = true
 shell = ["sh"]
 style = "bold green"
@@ -74,6 +77,7 @@ jq -r --arg b "$b" 'first(.stacks[] | [.branches[].branch] as $l
   | ($l | index($b)) // empty | "\(. + 1)/\($l | length)")' "$f"
 '''
 when = true
+ignore_timeout = true
 require_repo = true
 shell = ["sh"]
 style = "bold purple"
