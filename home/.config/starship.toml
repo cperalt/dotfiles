@@ -9,7 +9,9 @@ format = """
 ${custom.dir}\
 ${custom.branch}\
 $git_commit\
+$git_status\
 ${custom.stack}\
+${custom.shared_db}\
 $git_state\
 $cmd_duration\
 $jobs\
@@ -69,10 +71,39 @@ shell = ["sh"]
 style = "bold purple"
 format = "( [ $output]($style))"
 
+# mortgage-pos worktree without its own POSTGRES_DB in mise.local.toml, so it
+# uses main's database.
+[custom.shared_db]
+command = '''
+r=$HOME/Development/Sage/mortgage-pos
+case $PWD in "$r"/*) ;; *) exit 0 ;; esac
+wt=${PWD#"$r"/} wt=${wt%%/*}
+[ "$wt" = main ] && exit 0
+grep -qs '^[[:space:]]*POSTGRES_DB' "$r/$wt/mise.local.toml" || printf shared
+'''
+when = true
+require_repo = true
+shell = ["sh"]
+style = "bold red"
+format = "( [ $output]($style))"
+
 [git_commit]
 format = " [ $hash$tag]($style)"
 tag_symbol = "  "
 style = "green"
+
+[git_status]
+format = "([$ahead_behind$conflicted$staged$modified$renamed$deleted$untracked]($style))"
+style = "yellow"
+ahead = " ⇡$count"
+behind = " ⇣$count"
+diverged = " ⇡$ahead_count ⇣$behind_count"
+conflicted = "[ ~$count](red)"
+staged = " +$count"
+modified = " !$count"
+renamed = " »$count"
+deleted = " ✘$count"
+untracked = " ?$count"
 
 [git_state]
 format = " [$state( $progress_current/$progress_total)]($style)"
