@@ -43,11 +43,11 @@ dotfiles.root = "~/.dotfiles/home"
 "~/.config/mise" = {}
 "~/.config/nvim" = {}
 "~/.config/rex/init.lua" = {}
+"~/.config/starship.toml" = {}
 "~/.config/rextrace" = {}
 "~/.config/worktrunk" = {}
 "~/.config/yazi" = {}
 "~/.omp/agent" = { mode = "symlink-each", exclude = ["node_modules", ".DS_Store"] }
-"~/.p10k.zsh" = {}
 "~/.pi/agent" = { mode = "symlink-each", exclude = ["node_modules", ".DS_Store"] }
 # shared instructions live in the separate ~/.agents repo
 "~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md" }

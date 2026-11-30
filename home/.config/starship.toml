@@ -1,0 +1,100 @@
+# Two left-aligned lines. Nothing reaches the right edge, so the prompt doesn't
+# duplicate when the Rex sidebar resizes the pane.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+
+format = """
+[](bold white)\
+${custom.dir}\
+${custom.branch}\
+$git_commit\
+${custom.stack}\
+$git_state\
+$cmd_duration\
+$jobs\
+$time
+$character"""
+
+# Under mortgage-pos, the worktree folder is hidden when the branch starts with
+# its name, so the name shows once.
+[custom.dir]
+command = '''
+p=$PWD r=$HOME/Development/Sage/mortgage-pos
+case $p in
+"$r") printf mortgage-pos ;;
+"$r"/*)
+  rel=${p#"$r"/} wt=${rel%%/*}
+  b=$(git symbolic-ref --quiet --short HEAD 2>/dev/null)
+  case $b in "$wt"*) ;; *) printf '%s' "$rel" ;; esac ;;
+"$HOME") printf '~' ;;
+"$HOME"/*) printf '~/%s' "${p#"$HOME"/}" ;;
+*) printf '%s' "$p" ;;
+esac
+'''
+when = true
+shell = ["sh"]
+style = "bold blue"
+format = "( [ $output]($style))"
+
+[custom.branch]
+command = '''
+b=$(git symbolic-ref --quiet --short HEAD) || exit 0
+p=$PWD r=$HOME/Development/Sage/mortgage-pos
+case $p in "$r"/*)
+  rel=${p#"$r"/} wt=${rel%%/*}
+  case $b in "$wt"*) printf '%s%s' "$b" "${rel#"$wt"}"; exit 0 ;; esac ;;
+esac
+case $b in main | master) exit 0 ;; esac
+[ "$b" = "$(basename "$(git rev-parse --show-toplevel)")" ] || printf '%s' "$b"
+'''
+when = true
+require_repo = true
+shell = ["sh"]
+style = "bold green"
+format = "( [ $output]($style))"
+
+# gh-stack layer (e.g. 3/3), read from gh-stack's local metadata.
+[custom.stack]
+command = '''
+f="$(git rev-parse --path-format=absolute --git-common-dir)/gh-stack"
+[ -f "$f" ] || exit 0
+b=$(git symbolic-ref --quiet --short HEAD) || exit 0
+jq -r --arg b "$b" 'first(.stacks[] | [.branches[].branch] as $l
+  | ($l | index($b)) // empty | "\(. + 1)/\($l | length)")' "$f"
+'''
+when = true
+require_repo = true
+shell = ["sh"]
+style = "bold purple"
+format = "( [ $output]($style))"
+
+[git_commit]
+format = " [ $hash$tag]($style)"
+tag_symbol = "  "
+style = "green"
+
+[git_state]
+format = " [$state( $progress_current/$progress_total)]($style)"
+style = "bold yellow"
+
+[cmd_duration]
+min_time = 2_000
+format = " [ $duration]($style)"
+style = "yellow"
+
+[jobs]
+format = " [$symbol$number]($style)"
+symbol = " "
+style = "cyan"
+
+[time]
+disabled = false
+format = " [ $time]($style)"
+time_format = "%I:%M:%S %p"
+style = "dimmed white"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"

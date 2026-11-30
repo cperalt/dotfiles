@@ -1,10 +1,3 @@
-# === Powerlevel10k instant prompt — must stay at the very top ===
-# Anything needing console input (passwords, [y/n]) goes above this block.
-# Needs job control; Rex resumes programs through a `zsh +m` shell.
-if [[ -o monitor && -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
 # === PATH ===
 # mise-managed tools (fzf/eza/bat/zoxide/bun/wt) must be on PATH before
 # anything below invokes them directly.
@@ -17,13 +10,6 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 # === Mise (runtime/env manager) — must run before fzf/eza/bat/zoxide ===
 eval "$(mise activate zsh)"
-
-# === Powerlevel10k theme ===
-if [[ -o monitor ]]; then
-  source /opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme
-  [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh # p10k configure / edit ~/.p10k.zsh
-  typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet # silence instant-prompt warning
-fi
 
 # === History ===
 HISTFILE=$HOME/.zhistory
@@ -174,3 +160,6 @@ alias q="exit"
 # === Sensitive env vars / local overrides — sourced last so it can override
 # anything above ===
 [[ -f "${HOME}/.dotfiles/home/.env.zsh" ]] && source "${HOME}/.dotfiles/home/.env.zsh"
+
+# === Starship prompt ===
+eval "$(starship init zsh)"
