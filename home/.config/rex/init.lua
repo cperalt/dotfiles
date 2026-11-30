@@ -82,6 +82,80 @@ require("rextrace").setup{ bin = home .. "/.local/bin/rextrace" }
 rex.bind("ctrl+a>t", "rextrace_show")   -- show the pane; Esc inside it minimizes it
 rex.bind("ctrl+a>y", "rextrace_copy")   -- pick a call in the palette, copy its command
 
+-- Floating lazygit in the focused pane's directory; prefix+g again
+-- minimizes/restores it, quitting lazygit closes it.
+local LAZYGIT_LABEL = "lazygit"
+local LAZYGIT_BOUNDS = { 0.03, 0.03, 0.94, 0.94 }
+
+local function focused_cwd()
+  local p = rex.block.call("com.superlogical.terminal", "process", {})
+  local proc = p and (p.foreground or p.child)
+  if proc and proc.cwd then return proc.cwd end
+  local r = rex.block.call("com.superlogical.terminal", "pwd", {})
+  local pwd = r and r.pwd
+  if pwd == nil then return nil end
+  return pwd:match("^file://[^/]*(/.*)$") or pwd
+end
+
+rex.action{
+  name = "lazygit_toggle",
+  title = "Toggle Floating Lazygit",
+  description = "Show, hide, or open lazygit in a floating pane over this tab",
+  category = "Panes",
+  keywords = "lazygit git diff float popup",
+  run = function(ctx)
+    local v = rex.session.view{}
+    local window
+    for _, w in ipairs(v.windows) do
+      for _, l in ipairs(w.layers or {}) do
+        for _, b in ipairs(l.blocks or {}) do
+          if b.block_id == ctx.block_id then window = w end
+        end
+      end
+    end
+    if window == nil then
+      for _, w in ipairs(v.windows) do
+        if w.window_id == v.active_window_id then window = w end
+      end
+    end
+    if window == nil then error("no window to open lazygit in", 0) end
+
+    for _, l in ipairs(window.layers or {}) do
+      for _, b in ipairs(l.blocks or {}) do
+        if b.label == LAZYGIT_LABEL then
+          if l.kind == "tiled" then
+            rex.session.focus_block{ block_id = b.block_id }
+          elseif l.state ~= "minimized" and ctx.block_id == b.block_id then
+            rex.session.set_layer_state{ layer_id = l.layer_id, state = "minimized" }
+          else
+            rex.session.set_layer_state{ layer_id = l.layer_id, state = "normal", focus = true }
+          end
+          return
+        end
+      end
+    end
+
+    local made, err = rex.session.new_layer{
+      window_id = window.window_id,
+      bounds = LAZYGIT_BOUNDS,
+      focus = true,
+      layout = { block = {
+        flavor = "com.superlogical.terminal.shell",
+        label = LAZYGIT_LABEL,
+        -- interactive so .zshrc sets LG_CONFIG_FILE and PATH.
+        options = {
+          command = { "zsh", "-c",
+            'LG_CONFIG_FILE="$LG_CONFIG_FILE,$HOME/.config/lazygit/float.yml" exec lazygit' },
+          interactive = true,
+          cwd = focused_cwd(),
+        },
+      } },
+    }
+    if made == nil then error("lazygit: " .. tostring(err), 0) end
+  end,
+}
+rex.bind("ctrl+a>g", "lazygit_toggle")
+
 -- Resume OMP after a server restart.
 rex.set("resume.trust.omp", {
   command = {
