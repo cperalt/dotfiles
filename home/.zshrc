@@ -134,6 +134,18 @@ lg() {
     rm -f "$dir_file"
 }
 
+# Reset the CURRENT worktree's DB by re-cloning from mortgage_pos (no docker; uses mise's POSTGRES_DB)
+resetWorktreeDB() {
+  if [ "$POSTGRES_DB" = "mortgage_pos" ] || [ -z "$POSTGRES_DB" ]; then
+    echo "POSTGRES_DB is '$POSTGRES_DB' — run this from an isolated worktree."; return 1
+  fi
+  PGPASSWORD=pass psql -h 127.0.0.1 -p 54320 -U user -d postgres \
+    -c "DROP DATABASE IF EXISTS \"$POSTGRES_DB\" WITH (FORCE)" \
+    -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='mortgage_pos' AND pid <> pg_backend_pid()" \
+    -c "CREATE DATABASE \"$POSTGRES_DB\" TEMPLATE mortgage_pos" \
+  && pnpm run migrate
+}
+
 # === wt (worktrunk) shell integration ===
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
@@ -142,6 +154,8 @@ alias wtn="wt switch --create"
 alias wtr="wt remove --force -D"
 alias wtl="wt list"
 alias wts="wt switch"
+# Worktree with its own DB (the pre-start isolatedDb hook reads WT_DB_ISOLATED)
+alias wtdb='WT_DB_ISOLATED=1 wt switch --create'
 alias zsh="nvim ~/.zshrc"
 alias zshr="source ~/.zshrc"
 alias boo="nvim ~/.config/ghostty/config"
