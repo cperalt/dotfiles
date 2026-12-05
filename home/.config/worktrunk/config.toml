@@ -93,7 +93,7 @@ nxWorkspaceData = 'rm -rf {{ worktree_path }}/.nx/workspace-data'
 # Symlink node_modules from main worktree (shared deps, no install needed)
 symNodeModules = """
 [ -n "${WT_REVIEW_ONLY:-}" ] && exit 0
-ln -sf {{ primary_worktree_path }}/node_modules {{ worktree_path }}/node_modules
+ln -sfn {{ primary_worktree_path }}/node_modules {{ worktree_path }}/node_modules
 """
 
 [[projects."github.com/SageHomeLoans/mortgage-pos".pre-start]]
