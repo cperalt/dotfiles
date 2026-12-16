@@ -31,6 +31,11 @@ postinstall = "hash -r"
 idiomatic_version_file_enable_tools = ["node"]
 auto_install = true
 experimental = true
+minimum_release_age = "1d"
+# /usr/local/share is root-only on this managed Mac, so mise can't check the default
+# system dir and refuses to prune old npm: tool versions. Point it somewhere readable.
+system_installs_dir = "~/.local/share/mise-system/installs"
+system_shims_dir = "~/.local/share/mise-system/shims"
 dotfiles.root = "~/.dotfiles/home"
 
 [dotfiles]
