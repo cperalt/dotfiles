@@ -31,3 +31,5 @@ home/.pi/agent/extensions/package.json
 home/.pi/agent/extensions/package-lock.json
 home/.pi/agent/extensions/tsconfig.json
 home/.pi/agent/extensions/node_modules/
+# mise.local.toml is ignored globally; this one holds mortgage-pos tasks, no secrets
+!home/Development/Sage/mortgage-pos/mise.local.toml

@@ -48,8 +48,8 @@ dotfiles.root = "~/.dotfiles/home"
 "~/.config/mise" = {}
 "~/.config/nvim" = {}
 "~/.config/rex/init.lua" = {}
-"~/.config/starship.toml" = {}
 "~/.config/rextrace" = {}
+"~/.config/starship.toml" = {}
 "~/.config/worktrunk" = {}
 "~/.config/yazi" = {}
 "~/.omp/agent" = { mode = "symlink-each", exclude = ["node_modules", ".DS_Store"] }
@@ -58,3 +58,4 @@ dotfiles.root = "~/.dotfiles/home"
 "~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md" }
 # $HOME-root files
 "~/.zshrc" = {}
+"~/Development/Sage/mortgage-pos/mise.local.toml" = {}
