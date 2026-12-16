@@ -14,6 +14,7 @@ shell = "bash -c"
 usage = '''
 arg "<spec>" var=#true help="Spec file paths, relative to the current directory"
 flag "-t --test <name>" help="Only run tests whose name matches"
+flag "--logs" help="Show console and pino output (agent shells have CI=true, which silences it)"
 '''
 run = '''
 set -euo pipefail
@@ -29,12 +30,30 @@ for spec in "${specs[@]}"; do
   configs+=("$d/jest.config.ts") abs+=("$file")
 done
 cd "$root"
+[ "${usage_logs:-false}" = true ] && export JEST_SHOW_LOGS=true
+# Jest never exits when a spec leaks a handle, so cap each project and still run the next one.
+# macOS has no timeout(1); perl runs the command in its own process group and kills the group.
+run_limited() {
+  perl -e '
+    my $limit = shift;
+    my $pid = fork // die "fork: $!";
+    if (!$pid) { setpgrp(0, 0); exec @ARGV or die "exec: $!" }
+    $SIG{INT} = $SIG{TERM} = sub { kill "TERM", -$pid };
+    $SIG{ALRM} = sub {
+      print STDERR "\njest still running after ${limit}s: killed. If the results above show no failures, a handle leaked.\n";
+      kill "TERM", -$pid; sleep 5; kill "KILL", -$pid; exit 124;
+    };
+    alarm $limit;
+    my $r; do { $r = waitpid $pid, 0 } while $r == -1;
+    exit($? & 127 ? 1 : $? >> 8);
+  ' "${JEST_TIMEOUT:-210}" "$@"
+}
 status=0
 for cfg in $(printf '%s\n' "${configs[@]}" | sort -u); do
   group=()
   for i in "${!abs[@]}"; do [ "${configs[$i]}" = "$cfg" ] && group+=("${abs[$i]}"); done
   # mise exec from the root: run from a subdirectory, the task env loses the worktree's POSTGRES_DB.
-  mise exec -- node_modules/.bin/jest --config "$cfg" "${group[@]}" ${usage_test:+-t "$usage_test"} || status=$?
+  run_limited mise exec -- node_modules/.bin/jest --config "$cfg" "${group[@]}" ${usage_test:+-t "$usage_test"} || status=$?
 done
 exit $status
 '''
