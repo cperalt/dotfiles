@@ -15,19 +15,31 @@ usage = '''
 arg "<spec>" var=#true help="Spec file paths, relative to the current directory"
 flag "-t --test <name>" help="Only run tests whose name matches"
 flag "--logs" help="Show console and pino output (agent shells have CI=true, which silences it)"
+flag "-c --config <path>" help="Use this Jest config for every spec (suites the nearest config excludes)"
 '''
 run = '''
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 eval "specs=($usage_spec)"
+forced=""
+if [ -n "${usage_config:-}" ]; then
+  [ -f "$usage_config" ] || { echo "no such config: $usage_config" >&2; exit 1; }
+  forced=$(realpath "$usage_config")
+fi
 configs=() abs=()
 for spec in "${specs[@]}"; do
   [ -f "$spec" ] || { echo "no such spec: $spec" >&2; exit 1; }
   file=$(realpath "$spec")
+  cfg=$forced
   d=$(dirname "$file")
-  while [ "$d" != "$root" ] && [ ! -f "$d/jest.config.ts" ]; do d=$(dirname "$d"); done
-  [ "$d" != "$root" ] || { echo "no project jest.config.ts above $spec" >&2; exit 1; }
-  configs+=("$d/jest.config.ts") abs+=("$file")
+  while [ -z "$cfg" ] && [ "$d" != "$root" ]; do
+    for name in jest.config.ts jest.config.cts; do
+      if [ -f "$d/$name" ]; then cfg="$d/$name"; break; fi
+    done
+    d=$(dirname "$d")
+  done
+  [ -n "$cfg" ] || { echo "no project jest.config.ts or .cts above $spec" >&2; exit 1; }
+  configs+=("$cfg") abs+=("$file")
 done
 cd "$root"
 [ "${usage_logs:-false}" = true ] && export JEST_SHOW_LOGS=true
