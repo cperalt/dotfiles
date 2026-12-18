@@ -151,11 +151,22 @@ if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)
 
 # === Aliases ===
 alias wtn="wt switch --create"
-alias wtr="wt remove --force -D"
+alias wtr="wt remove"
 alias wtl="wt list"
 alias wts="wt switch"
 # Worktree with its own DB (the pre-start isolatedDb hook reads WT_DB_ISOLATED)
 alias wtdb='WT_DB_ISOLATED=1 wt switch --create'
+# Remove a stack's leftover branches (<prefix> and <prefix>-*): only merged ones are deleted,
+# and branches checked out in a worktree are skipped so no worktree gets removed.
+wtrs() {
+  [ -n "$1" ] || { echo "usage: wtrs <stack-prefix>"; return 1; }
+  local -a checked_out branches
+  checked_out=(${(f)"$(git worktree list --porcelain | sed -n 's|^branch refs/heads/||p')"})
+  branches=(${(f)"$(git branch --list "$1" "$1-*" --format='%(refname:short)')"})
+  branches=(${branches:|checked_out})
+  (( ${#branches} )) || { echo "No leftover branches matching $1 or $1-*"; return 0; }
+  wt remove "${branches[@]}"
+}
 alias zsh="nvim ~/.zshrc"
 alias zshr="source ~/.zshrc"
 alias boo="nvim ~/.config/ghostty/config"
