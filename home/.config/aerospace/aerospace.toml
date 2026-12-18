@@ -202,6 +202,12 @@ if.app-id = 'com.mitchellh.ghostty'
 run = "move-node-to-workspace T"
 
 
+# Rex settings shares the app id with terminal windows; its title is "Settings - <section>"
+[[on-window-detected]]
+if.app-id = 'com.superlogical.rex'
+if.window-title-regex-substring = '^Settings( - |$)'
+run = "layout floating"
+
 [[on-window-detected]]
 if.app-id = 'com.superlogical.rex'
 run = "move-node-to-workspace T"
