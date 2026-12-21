@@ -75,12 +75,16 @@ rex.bind("ctrl+l", "vim_focus", { direction = "right" })
 
 -- rextrace (~/Development/rex-tool-trace): the tool-call pane floats minimized
 -- in the agent's tab. The actions live in the repo's rex/rextrace.lua and work
--- from the agent's pane or the tool-call pane itself.
+-- from the agent's pane or the tool-call pane itself. Skipped on machines without
+-- the repo: a failed require aborts init.lua and drops every action defined above.
 local home = os.getenv("HOME")
 package.path = home .. "/Development/rex-tool-trace/rex/?.lua;" .. package.path
-require("rextrace").setup{ bin = home .. "/.local/bin/rextrace" }
-rex.bind("ctrl+a>t", "rextrace_show")   -- show the pane; Esc inside it minimizes it
-rex.bind("ctrl+a>y", "rextrace_copy")   -- pick a call in the palette, copy its command
+local has_rextrace, rextrace = pcall(require, "rextrace")
+if has_rextrace then
+  rextrace.setup{ bin = home .. "/.local/bin/rextrace" }
+  rex.bind("ctrl+a>t", "rextrace_show")   -- show the pane; Esc inside it minimizes it
+  rex.bind("ctrl+a>y", "rextrace_copy")   -- pick a call in the palette, copy its command
+end
 
 -- Floating lazygit in the focused pane's directory; prefix+g again
 -- minimizes/restores it, quitting lazygit closes it.
