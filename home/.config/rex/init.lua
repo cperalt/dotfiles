@@ -81,7 +81,7 @@ local home = os.getenv("HOME")
 package.path = home .. "/Development/rex-tool-trace/rex/?.lua;" .. package.path
 local has_rextrace, rextrace = pcall(require, "rextrace")
 if has_rextrace then
-  rextrace.setup{ bin = home .. "/.local/bin/rextrace" }
+  rextrace.setup()
   rex.bind("ctrl+a>t", "rextrace_show")   -- show the pane; Esc inside it minimizes it
   rex.bind("ctrl+a>y", "rextrace_copy")   -- pick a call in the palette, copy its command
 end
